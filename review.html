@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Review & Confirm</title>
+  <style>
+/* ── CSS Variables ── */
+:root {
+  --navy:       #1a1f5e;
+  --indigo:     #3b3fce;
+  --soft-bg:    #f0f1fa;
+  --step-bg:    #cdd0e8;
+  --white:      #ffffff;
+  --muted:      #5a5f8a;
+  --amber:      #f5a623;
+  --font:       'DM Sans', sans-serif;
+
+  --text-dark:  #333333;
+  --text-muted: #888888;
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: var(--font);
+  color: var(--navy);
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse 2000px 1000px at 90% 80%, rgba(255, 180, 30, 0.20) 0%, transparent 70%),
+    radial-gradient(ellipse 2100px 1000px at 0% 45%, rgba(63, 99, 213, 0.20) 0%, transparent 65%),
+    url('Icons/servicesbg6.png') center/cover no-repeat,
+    var(--soft-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Progress Bar ── */
+.progress-bar {
+  background: transparent;
+  padding: 28px 48px 52px;
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+}
+
+.progress-track {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 720px;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.progress-dot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--step-bg);
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .25s, color .25s;
+  position: relative;
+  z-index: 1;
+}
+.progress-step.active .progress-dot {
+  background: var(--indigo);
+  color: var(--white);
+  box-shadow: 0 0 0 4px rgba(59,63,206,.18);
+}
+.progress-step.done .progress-dot {
+  background: var(--indigo);
+  color: var(--white);
+}
+
+.progress-label {
+  position: absolute;
+  top: calc(36px + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  letter-spacing: .4px;
+  text-align: center;
+}
+.progress-step.active .progress-label,
+.progress-step.done .progress-label { color: var(--indigo); }
+
+.progress-line {
+  flex: 1;
+  height: 2px;
+  background: var(--step-bg);
+  transition: background .25s;
+}
+.progress-line.done { background: var(--indigo); }
+
+/* ── Page Wrapper ── */
+.page-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px 40px;
+}
+
+/* ── Card ── */
+.card {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 20px;
+  box-shadow: 0 4px 32px rgba(30, 40, 120, 0.10);
+  max-width: 640px;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 50px;
+}
+
+/* ── Card Header ── */
+.card-header {
+  padding: 32px 36px 0;
+  text-align: center;
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--indigo);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.card-subtitle {
+  font-size: .82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── Card Body ── */
+.card-body {
+  padding: 24px 36px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── Review Sections ── */
+.review-section {
+  border-top: 1px dashed rgba(100,110,200,0.25);
+  padding: 18px 0 4px;
+}
+
+.review-section:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.review-section-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.review-section-label {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-section-label i {
+  color: var(--indigo);
+  font-size: .8rem;
+}
+
+/* ── Edit Button ── */
+.btn-edit {
+  background: transparent;
+  border: 1.5px solid var(--indigo);
+  border-radius: 8px;
+  padding: 4px 14px;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--indigo);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background .18s, color .18s;
+}
+.btn-edit:hover {
+  background: transparent;
+  color: var(--amber);
+  border: 1.5px solid var(--amber);
+}
+
+/* ── Review Grid (key-value pairs) ── */
+.review-grid {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 6px 12px;
+  padding-bottom: 12px;
+}
+
+.review-key {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding-top: 1px;
+}
+
+.review-val {
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--text-dark);
+  word-break: break-word;
+}
+
+/* ── Slot Badges ── */
+.slot-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.slot-badge--morning {
+  background: #fff8e6;
+  color: #b87800;
+  border: 1px solid #f5d080;
+}
+
+.slot-badge--afternoon {
+  background: #eef0fb;
+  color: var(--indigo);
+  border: 1px solid #c0c4ee;
+}
+
+/* ── Disclaimer ── */
+.review-disclaimer {
+  margin-top: 20px;
+  font-size: .78rem;
+  color: var(--muted);
+  line-height: 1.6;
+  background: rgba(59,63,206,.05);
+  border: 1px solid rgba(59,63,206,.12);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.review-disclaimer i {
+  color: var(--indigo);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* ── Card Footer Actions (outside card) ── */
+.card-footer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 640px;
+  width: 100%;
+  padding: 20px 4px 0;
+}
+
+.btn-back {
+  background: transparent;
+  border: 1.5px solid #d0d3e8;
+  border-radius: 12px;
+  padding: 12px 28px;
+  font-size: .95rem;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: border-color .2s, color .2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+.btn-back:hover { border-color: var(--indigo); color: var(--indigo); }
+
+.btn-next {
+  background: var(--indigo);
+  border: none;
+  border-radius: 12px;
+  padding: 13px 36px;
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--white);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background .2s, transform .15s, box-shadow .2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(59,63,206,0.25);
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+.btn-next:hover {
+  background: var(--amber);
+  transform: translateX(2px);
+  box-shadow: 0 6px 20px rgba(26,31,94,0.30);
+}
+
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+.site-footer {
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: .88rem;
+}
+
+/* Main content row */
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.4fr 1.6fr 1fr 1fr;
+  gap: 48px;
+  padding: 52px 80px 40px;
+  align-items: start;
+}
+
+.footer-esched-logo {
+  width: 120px;
+  height: auto;
+  display: block;
+}
+
+/* Brand column */
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.footer-logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  opacity: 0.90;
+}
+
+.footer-logo-text {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+}
+.footer-logo-text span {
+  color: var(--amber);
+}
+
+.footer-tagline {
+  font-size: .82rem;
+  color: rgba(255, 255, 255, 0.50);
+  line-height: 1.6;
+  margin: 4px 0 0;
+}
+
+/* Content columns */
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-col-title {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 4px;
+}
+
+.footer-col-text {
+  font-size: .85rem;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.footer-col-link {
+  font-size: .85rem;
+  color: rgba(255, 255, 255, 0.60);
+  text-decoration: none;
+  transition: color .18s;
+}
+.footer-col-link:hover {
+  color: var(--amber);
+}
+
+/* Bottom bar */
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 80px;
+  text-align: center;
+  font-size: .78rem;
+  color: rgba(255, 255, 255, 0.30);
+}
+
+
+
+/* ── OTP Modal ── */
+.otp-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 25, 80, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.otp-overlay.active { display: flex; }
+
+.otp-modal {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 24px;
+  box-shadow: 0 8px 40px rgba(30, 40, 120, 0.18);
+  padding: 48px 40px 40px;
+  max-width: 480px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.otp-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--indigo);
+}
+
+.otp-subtitle {
+  font-size: .88rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.otp-subtitle strong { color: var(--navy); }
+
+.otp-inputs {
+  display: flex;
+  gap: 10px;
+}
+
+.otp-box {
+  width: 52px; height: 60px;
+  border: 2px solid #d0d3ee;
+  border-radius: 12px;
+  background: rgba(240, 241, 250, 0.7);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--navy);
+  text-align: center;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.otp-box:focus {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 3px rgba(59,63,206,.15);
+  background: #fff;
+}
+.otp-box.filled { border-color: var(--indigo); }
+.otp-box.error  { border-color: #e74c3c; box-shadow: 0 0 0 3px rgba(231,76,60,.12); }
+
+.otp-error {
+  font-size: .82rem;
+  color: #e74c3c;
+  font-weight: 600;
+  min-height: 18px;
+}
+
+.otp-resend {
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.otp-resend-btn {
+  background: none;
+  border: none;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--indigo);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  text-decoration: underline;
+  padding: 0;
+}
+.otp-resend-btn:disabled {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: default;
+}
+
+.otp-verify-btn {
+  background: var(--indigo);
+  color: #fff;
+  border: none;
+  border-radius: 35px;
+  padding: 13px 48px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+  box-shadow: 0 4px 16px rgba(59,63,206,0.25);
+  width: 200px;
+}
+.otp-verify-btn:hover {
+  background: var(--amber);
+  transform: translateY(-1px);
+}
+
+
+
+/* ── Responsive ── */
+@media (max-width: 680px) {
+  .card-body { padding: 20px 24px 28px; }
+  .card-header { padding: 28px 24px 0; }
+  .review-grid { grid-template-columns: 100px 1fr; }
+  .footer-main { grid-template-columns: 1fr 1fr; gap: 32px; padding: 40px 32px 32px; }
+  .footer-bottom { padding: 16px 32px; }
+  .card-footer-actions { padding: 20px 0 0; }
+}
+
+@media (max-width: 640px) {
+  .progress-bar { padding: 14px 20px 40px; }
+  .progress-label { display: none; }
+  .footer-main { grid-template-columns: 1fr; }
+  .page-wrapper { padding: 0 16px 32px; }
+}
+</style><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=Public+Sans:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-bar">
+  <div class="progress-track">
+
+    <div class="progress-step done">
+      <div class="progress-dot"><i class="fa-solid fa-check"></i></div>
+      <span class="progress-label">Service &amp; Facility</span>
+    </div>
+
+    <div class="progress-line done"></div>
+
+    <div class="progress-step done">
+      <div class="progress-dot"><i class="fa-solid fa-check"></i></div>
+      <span class="progress-label">Date &amp; Time</span>
+    </div>
+
+    <div class="progress-line done"></div>
+
+    <div class="progress-step done">
+      <div class="progress-dot"><i class="fa-solid fa-check"></i></div>
+      <span class="progress-label">Personal Details</span>
+    </div>
+
+    <div class="progress-line done"></div>
+
+    <div class="progress-step active">
+      <div class="progress-dot">4</div>
+      <span class="progress-label">Review &amp; Confirm</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">5</div>
+      <span class="progress-label">OTP</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">6</div>
+      <span class="progress-label">Confirmation</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="page-wrapper">
+
+  <!-- Main Card -->
+  <div class="card">
+
+    <div class="card-header">
+      <h2 class="card-title">Review Your Appointment</h2>
+      <p class="card-subtitle">Please review your details before confirming your booking.</p>
+    </div>
+
+    <div class="card-body">
+
+      <!-- Section 1: Facility & Service -->
+      <div class="review-section">
+        <div class="review-section-top">
+          <span class="review-section-label"><i class="fa-solid fa-hospital-user"></i> Facility &amp; Service</span>
+          <button class="btn-edit" onclick="editSection('booking.html')">Edit</button>
+        </div>
+        <div class="review-grid">
+          <span class="review-key">Facility</span>
+          <span class="review-val" id="r-facility">—</span>
+          <span class="review-key">Service</span>
+          <span class="review-val" id="r-service">—</span>
+        </div>
+      </div>
+
+      <!-- Section 2: Date & Time -->
+      <div class="review-section">
+        <div class="review-section-top">
+          <span class="review-section-label"><i class="fa-regular fa-calendar"></i> Date &amp; Time</span>
+          <button class="btn-edit" onclick="editSection('datetime.html')">Edit</button>
+        </div>
+        <div class="review-grid">
+          <span class="review-key">Date</span>
+          <span class="review-val" id="r-date">—</span>
+          <span class="review-key">Time Slot</span>
+          <span class="review-val" id="r-slot">—</span>
+        </div>
+      </div>
+
+      <!-- Section 3: Personal Details -->
+      <div class="review-section">
+        <div class="review-section-top">
+          <span class="review-section-label"><i class="fa-regular fa-user"></i> Personal Details</span>
+          <button class="btn-edit" onclick="editSection('personaldetails.html')">Edit</button>
+        </div>
+        <div class="review-grid">
+          <span class="review-key">Name</span>
+          <span class="review-val" id="r-name">—</span>
+          <span class="review-key">Date of Birth</span>
+          <span class="review-val" id="r-dob">—</span>
+          <span class="review-key">Age</span>
+          <span class="review-val" id="r-age">—</span>
+          <span class="review-key">Sex</span>
+          <span class="review-val" id="r-sex">—</span>
+          <span class="review-key">Civil Status</span>
+          <span class="review-val" id="r-civil">—</span>
+          <span class="review-key">Barangay</span>
+          <span class="review-val" id="r-barangay">—</span>
+          <span class="review-key">Address</span>
+          <span class="review-val" id="r-street">—</span>
+          <span class="review-key">Contact No.</span>
+          <span class="review-val" id="r-contact">—</span>
+          <span class="review-key">Email</span>
+          <span class="review-val" id="r-email">—</span>
+        </div>
+      </div>
+
+      <!-- Disclaimer -->
+      <p class="review-disclaimer">
+        <i class="fa-solid fa-circle-info"></i>
+        By confirming, you agree that the information provided is accurate. Please arrive at the health center on time.
+      </p>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+
+  <!-- Back + Confirm outside the card -->
+  <div class="card-footer-actions">
+    <button class="btn-back" onclick="history.back()">&#8592; Back</button>
+    <button class="btn-next" onclick="handleConfirm()">Confirm &#8594;</button>
+  </div>
+
+</div><!-- /page-wrapper -->
+
+<!-- ── FOOTER ── -->
+<footer class="site-footer">
+  <div class="footer-main">
+
+ <!-- Left: logo + tagline -->
+<div class="footer-brand">
+  <img src="Icons/CHOLOGO.png" alt="CHO Logo" class="footer-logo" onerror="this.style.display='none'" />
+  <div class="footer-brand-text">
+    <img src="Icons/esched.svg" alt="eSched" class="footer-esched-logo" />
+    <p class="footer-tagline">Brgy. Health Center Online<br>Booking System</p>
+  </div>
+</div>
+
+    <!-- Middle: about -->
+    <div class="footer-col">
+      <div class="footer-col-title">About eSched</div>
+      <p class="footer-col-text">Iligan City's online appointment booking system for Barangay Health Centers. Book your visit in advance and walk in ready.</p>
+    </div>
+
+    <!-- Right: quick links -->
+    <div class="footer-col">
+      <div class="footer-col-title">Quick Links</div>
+      <a href="#hero" class="footer-col-link">Home</a>
+      <a href="#reminders" class="footer-col-link">Reminders</a>
+      <a href="#services-facilities" class="footer-col-link">Services &amp; Facilities</a>
+      <a href="booking.html" class="footer-col-link">Book an Appointment</a>
+    </div>
+
+    <!-- Far right: contact -->
+    <div class="footer-col">
+      <div class="footer-col-title">Contact</div>
+      <p class="footer-col-text">City Health Office<br>Iligan City, Lanao del Norte<br>Philippines</p>
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="footer-bottom">
+    <span>&copy; 2026 Barangay Health Center, Iligan City. All rights reserved.</span>
+  </div>
+</footer>
+
+
+<!-- OTP Modal -->
+<div class="otp-overlay" id="otpOverlay">
+  <div class="otp-modal">
+    <h2 class="otp-title">Account Verification</h2>
+    <p class="otp-subtitle">We sent a 6-digit security code to:<br><strong id="otpEmail">your email</strong></p>
+
+    <div class="otp-inputs">
+      <input class="otp-box" type="text" maxlength="1" inputmode="numeric" />
+      <input class="otp-box" type="text" maxlength="1" inputmode="numeric" />
+      <input class="otp-box" type="text" maxlength="1" inputmode="numeric" />
+      <input class="otp-box" type="text" maxlength="1" inputmode="numeric" />
+      <input class="otp-box" type="text" maxlength="1" inputmode="numeric" />
+      <input class="otp-box" type="text" maxlength="1" inputmode="numeric" />
+    </div>
+
+    <p class="otp-error" id="otpError"></p>
+
+    <p class="otp-resend">Didn't receive the code? <button class="otp-resend-btn" id="otpResendBtn" disabled>Resend in <span id="otpTimer">60</span>s</button></p>
+
+    <button class="otp-verify-btn" onclick="verifyOTP()">Verify</button>
+  </div>
+</div>
+
+<script>
+  // ── Read all URL params passed from previous steps ──
+  const params = new URLSearchParams(window.location.search);
+
+  function get(key) {
+    return params.get(key) || '—';
+  }
+
+  // ── Facility & Service ──
+  document.getElementById('r-facility').textContent = get('facility');
+  document.getElementById('r-service').textContent  = get('service');
+
+  // ── Date & Time ──
+  const rawDate = get('date');
+  if (rawDate !== '—') {
+    const [y, m, d] = rawDate.split('-');
+    const dateObj = new Date(y, m - 1, d);
+    document.getElementById('r-date').textContent = dateObj.toLocaleDateString('en-PH', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+  }
+
+  const slot = get('slot');
+  document.getElementById('r-slot').innerHTML =
+    slot === 'morning'
+      ? '<span class="slot-badge slot-badge--morning">☀️ Morning (8:00 AM – 12:00)</span>'
+      : slot === 'afternoon'
+      ? '<span class="slot-badge slot-badge--afternoon">🌤️ Afternoon (1:00 PM – 5:00 PM)</span>'
+      : '—';
+
+  // ── Personal Details ──
+  const first  = get('firstName');
+  const middle = params.get('middleName') ? params.get('middleName') + ' ' : '';
+  const last   = get('lastName');
+  const suffix = params.get('suffix') ? ', ' + params.get('suffix') : '';
+  document.getElementById('r-name').textContent     = `${first} ${middle}${last}${suffix}`;
+
+  const rawDob = get('dob');
+  if (rawDob !== '—') {
+    const dobObj = new Date(rawDob + 'T00:00:00');
+    document.getElementById('r-dob').textContent = dobObj.toLocaleDateString('en-PH', {
+      year: 'numeric', month: 'long', day: 'numeric'
+    });
+  }
+
+  document.getElementById('r-age').textContent     = get('age') !== '—' ? get('age') + ' years old' : '—';
+  document.getElementById('r-sex').textContent     = get('sex');
+  document.getElementById('r-civil').textContent   = get('civilStatus');
+  document.getElementById('r-barangay').textContent = get('barangay');
+  document.getElementById('r-street').textContent  = get('street') !== '—' ? get('street') + ', Iligan City, Lanao del Norte' : 'Iligan City, Lanao del Norte';
+  document.getElementById('r-contact').textContent = get('contact') !== '—' ? get('contact') : 'Not provided';
+  document.getElementById('r-email').textContent   = get('email');
+
+  // ── Edit buttons — carry all params back to the target page ──
+function editSection(page) {
+  window.location.href = `${page}?${params.toString()}&returnTo=review`;
+}
+
+  // ── Confirm — proceed to OTP step ──
+  // ── Open OTP modal when Confirm is clicked ──
+function handleConfirm() {
+  document.getElementById('otpEmail').textContent = params.get('email') || 'your email';
+  document.getElementById('otpOverlay').classList.add('active');
+  startOTPTimer();
+  setTimeout(() => document.querySelector('.otp-box').focus(), 100);
+}
+
+// ── OTP input auto-advance ──
+document.querySelectorAll('.otp-box').forEach((box, i, boxes) => {
+  box.addEventListener('input', () => {
+    box.value = box.value.replace(/\D/g, ''); // numbers only
+    box.classList.toggle('filled', box.value !== '');
+    if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+  });
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !box.value && i > 0) boxes[i - 1].focus();
+  });
+});
+
+// ── Resend countdown timer ──
+let otpInterval;
+function startOTPTimer() {
+  let seconds = 60;
+  const btn = document.getElementById('otpResendBtn');
+  const timer = document.getElementById('otpTimer');
+  btn.disabled = true;
+  clearInterval(otpInterval);
+  otpInterval = setInterval(() => {
+    seconds--;
+    timer.textContent = seconds;
+    if (seconds <= 0) {
+      clearInterval(otpInterval);
+      btn.disabled = false;
+      btn.textContent = 'Resend code';
+    }
+  }, 1000);
+}
+
+document.getElementById('otpResendBtn').addEventListener('click', () => {
+  document.querySelectorAll('.otp-box').forEach(b => { b.value = ''; b.classList.remove('filled', 'error'); });
+  document.getElementById('otpError').textContent = '';
+  startOTPTimer();
+});
+
+// ── Verify OTP (mock — accepts any 6 digits for now) ──
+function verifyOTP() {
+  const boxes = document.querySelectorAll('.otp-box');
+  const code = [...boxes].map(b => b.value).join('');
+  const errorEl = document.getElementById('otpError');
+
+  if (code.length < 6) {
+    errorEl.textContent = 'Please enter the complete 6-digit code.';
+    boxes.forEach(b => b.classList.add('error'));
+    return;
+  }
+
+  // ── Replace this block with real OTP verification when backend is ready ──
+  errorEl.textContent = '';
+  boxes.forEach(b => b.classList.remove('error'));
+  window.location.href = `confirmation.html?${params.toString()}`;
+}
+</script>
+
+</body>
+</html>

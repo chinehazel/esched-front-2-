@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Personal Details</title>
+  <style>
+/* ── CSS Variables ── */
+:root {
+  --navy:       #1a1f5e;
+  --indigo:     #3b3fce;
+  --soft-bg:    #f0f1fa;
+  --step-bg:    #cdd0e8;
+  --white:      #ffffff;
+  --muted:      #5a5f8a;
+  --amber:      #f5a623;
+  --font:       'DM Sans', sans-serif;
+
+  --text-dark:  #333333;
+  --text-muted: #888888;
+  --notice-bg:  #FFF9E6;
+  --input-bg:   rgba(255, 255, 255, 0.75);
+  --input-border: rgba(180, 185, 220, 0.6);
+  --input-focus:  var(--indigo);
+  --error:      #e74c3c;
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: var(--font);
+  color: var(--navy);
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse 2000px 1000px at 90% 80%, rgba(255, 180, 30, 0.20) 0%, transparent 70%),
+    radial-gradient(ellipse 2100px 1000px at 0% 45%, rgba(63, 99, 213, 0.20) 0%, transparent 65%),
+    url('Icons/servicesbg6.png') center/cover no-repeat,
+    var(--soft-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Progress Bar ── */
+.progress-bar {
+  background: transparent;
+  padding: 28px 48px 52px;
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+}
+
+.progress-track {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 720px;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.progress-dot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--step-bg);
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .25s, color .25s;
+  position: relative;
+  z-index: 1;
+}
+.progress-step.active .progress-dot {
+  background: var(--indigo);
+  color: var(--white);
+  box-shadow: 0 0 0 4px rgba(59,63,206,.18);
+}
+.progress-step.done .progress-dot {
+  background: var(--indigo);
+  color: var(--white);
+}
+
+.progress-label {
+  position: absolute;
+  top: calc(36px + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  letter-spacing: .4px;
+  text-align: center;
+}
+.progress-step.active .progress-label,
+.progress-step.done .progress-label { color: var(--indigo); }
+
+.progress-line {
+  flex: 1;
+  height: 2px;
+  background: var(--step-bg);
+  transition: background .25s;
+}
+.progress-line.done { background: var(--indigo); }
+
+/* ── Page Wrapper ── */
+.page-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px 40px;
+}
+
+/* ── Card ── */
+.card {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 20px;
+  box-shadow: 0 4px 32px rgba(30, 40, 120, 0.10);
+  max-width: 720px;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 50px;
+}
+
+/* ── Card Header ── */
+.card-header {
+  padding: 32px 36px 0;
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.card-subtitle {
+  font-size: .82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── Card Body ── */
+.card-body {
+  padding: 24px 36px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Form Rows ── */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.form-row--three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* ── Form Groups ── */
+.form-group {
+  position: relative;
+}
+
+.form-group--small {
+  max-width: 160px;
+}
+
+.form-group--full {
+  grid-column: 1 / -1;
+}
+
+.form-group--empty {
+  /* invisible spacer to keep half-width layout */
+}
+
+/* ── Floating Label Inputs ── */
+.form-input {
+  width: 100%;
+  padding: 18px 16px 6px;
+  font-size: .92rem;
+  font-family: var(--font);
+  font-weight: 500;
+  color: var(--text-dark);
+  background: var(--input-bg);
+  border: 1.5px solid var(--input-border);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.form-input:focus {
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 3px rgba(59,63,206,.12);
+  background: rgba(255,255,255,0.92);
+}
+
+.form-input.input-error {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px rgba(231,76,60,.12);
+}
+
+/* Readonly fields (Province, City, Age) */
+.form-input[readonly] {
+  color: var(--muted);
+  cursor: default;
+  background: rgba(240,241,250,0.6);
+}
+
+/* Select styling */
+.form-select {
+  cursor: pointer;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5f8a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* Date input */
+.form-input--date {
+  cursor: pointer;
+}
+.form-input--date::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+/* ── Floating Labels ── */
+.form-label {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: top .18s ease, font-size .18s ease, color .18s ease;
+  white-space: nowrap;
+}
+
+/* Float label up when input has value or is focused */
+.form-input:focus ~ .form-label,
+.form-input:not(:placeholder-shown) ~ .form-label {
+  top: 8px;
+  font-size: .68rem;
+  color: var(--indigo);
+  font-weight: 600;
+  transform: none;
+}
+
+/* Select labels always float (since they always have a value shown) */
+.form-label--select {
+  top: 8px;
+  font-size: .68rem;
+  color: var(--muted);
+  font-weight: 600;
+  transform: none;
+}
+.form-select:focus ~ .form-label--select {
+  color: var(--indigo);
+}
+
+/* Date label always floats */
+.form-label--date {
+  top: 8px;
+  font-size: .68rem;
+  color: var(--muted);
+  font-weight: 600;
+  transform: none;
+}
+.form-input--date:focus ~ .form-label--date {
+  color: var(--indigo);
+}
+
+/* Required / optional markers */
+.required { color: var(--error); font-weight: 700; }
+.optional  { color: var(--text-muted); font-size: .75rem; font-weight: 400; }
+
+/* ── Card Footer Actions (outside card) ── */
+.card-footer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 720px;
+  width: 100%;
+  padding: 20px 4px 0;
+}
+
+.btn-back {
+  background: transparent;
+  border: 1.5px solid #d0d3e8;
+  border-radius: 12px;
+  padding: 12px 28px;
+  font-size: .95rem;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: border-color .2s, color .2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+.btn-back:hover { border-color: var(--indigo); color: var(--indigo); }
+
+.btn-next {
+  background: var(--indigo);
+  border: none;
+  border-radius: 12px;
+  padding: 13px 36px;
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--white);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background .2s, transform .15s, box-shadow .2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(59,63,206,0.25);
+  margin-top: 10px;
+  margin-bottom: 20px;
+  
+}
+.btn-next:hover {
+  background: var(--amber);
+  transform: translateX(2px);
+  box-shadow: 0 6px 20px rgba(26,31,94,0.30);
+}
+
+.card-footer-actions.review-mode {
+  justify-content: flex-end;
+}
+
+
+
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+.site-footer {
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: .88rem;
+}
+
+/* Main content row */
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.4fr 1.6fr 1fr 1fr;
+  gap: 48px;
+  padding: 52px 80px 40px;
+  align-items: start;
+}
+
+.footer-esched-logo {
+  width: 120px;
+  height: auto;
+  display: block;
+}
+
+/* Brand column */
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.footer-logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  opacity: 0.90;
+}
+
+.footer-logo-text {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+}
+.footer-logo-text span {
+  color: var(--amber);
+}
+
+.footer-tagline {
+  font-size: .82rem;
+  color: rgba(255, 255, 255, 0.50);
+  line-height: 1.6;
+  margin: 4px 0 0;
+}
+
+/* Content columns */
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-col-title {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 4px;
+}
+
+.footer-col-text {
+  font-size: .85rem;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.footer-col-link {
+  font-size: .85rem;
+  color: rgba(255, 255, 255, 0.60);
+  text-decoration: none;
+  transition: color .18s;
+}
+.footer-col-link:hover {
+  color: var(--amber);
+}
+
+/* Bottom bar */
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 80px;
+  text-align: center;
+  font-size: .78rem;
+  color: rgba(255, 255, 255, 0.30);
+}
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .card-body { padding: 20px 24px 28px; }
+  .card-header { padding: 28px 24px 0; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-row--three { grid-template-columns: 1fr; }
+  .form-group--small { max-width: 100%; }
+  .footer-main { grid-template-columns: 1fr 1fr; gap: 32px; padding: 40px 32px 32px; }
+  .footer-bottom { padding: 16px 32px; }
+  .card-footer-actions { padding: 20px 0 0; }
+}
+
+@media (max-width: 640px) {
+  .progress-bar { padding: 14px 20px 40px; }
+  .progress-label { display: none; }
+  .footer-main { grid-template-columns: 1fr; }
+  .page-wrapper { padding: 0 16px 32px; }
+}
+</style><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=Public+Sans:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-bar">
+  <div class="progress-track">
+
+    <div class="progress-step done">
+      <div class="progress-dot"><i class="fa-solid fa-check"></i></div>
+      <span class="progress-label">Service &amp; Facility</span>
+    </div>
+
+    <div class="progress-line done"></div>
+
+    <div class="progress-step done">
+      <div class="progress-dot"><i class="fa-solid fa-check"></i></div>
+      <span class="progress-label">Date &amp; Time</span>
+    </div>
+
+    <div class="progress-line done"></div>
+
+    <div class="progress-step active">
+      <div class="progress-dot">3</div>
+      <span class="progress-label">Personal Details</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">4</div>
+      <span class="progress-label">Review &amp; Confirm</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">5</div>
+      <span class="progress-label">OTP</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">6</div>
+      <span class="progress-label">Confirmation</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="page-wrapper">
+
+  <!-- Main Card -->
+  <div class="card">
+
+    <div class="card-header">
+      <!-- <h2 class="card-title">Personal Details</h2> -->
+      <p class="card-subtitle">Please fill in your information accurately as it will appear on your appointment record.</p>
+    </div>
+
+    <div class="card-body">
+
+      <!-- Row: First Name + Middle Name -->
+      <div class="form-row">
+        <div class="form-group">
+          <input type="text" id="firstName" class="form-input" placeholder=" " required />
+          <label for="firstName" class="form-label">First Name <span class="required">*</span></label>
+        </div>
+        <div class="form-group">
+          <input type="text" id="middleName" class="form-input" placeholder=" " />
+          <label for="middleName" class="form-label">Middle Name</label>
+        </div>
+      </div>
+
+      <!-- Row: Last Name + Suffix -->
+      <div class="form-row">
+        <div class="form-group">
+          <input type="text" id="lastName" class="form-input" placeholder=" " required />
+          <label for="lastName" class="form-label">Last Name <span class="required">*</span></label>
+        </div>
+        <div class="form-group form-group--small">
+          <input type="text" id="suffix" class="form-input" placeholder=" " />
+          <label for="suffix" class="form-label">Suffix</label>
+        </div>
+      </div>
+
+      <!-- Row: Province + City + Barangay -->
+      <div class="form-row form-row--three">
+        <div class="form-group">
+          <input type="text" id="province" class="form-input" placeholder=" " value="Lanao del Norte" readonly />
+          <label for="province" class="form-label">Province</label>
+        </div>
+        <div class="form-group">
+          <input type="text" id="city" class="form-input" placeholder=" " value="Iligan City" readonly />
+          <label for="city" class="form-label">City</label>
+        </div>
+        <div class="form-group">
+          <select id="barangay" class="form-input form-select" required>
+            <option value="" disabled selected></option>
+            <option>Abuno</option>
+            <option>Acmac</option>
+            <option>Bagong Silang</option>
+            <option>Bonbonon</option>
+            <option>Bunawan</option>
+            <option>Buru-un</option>
+            <option>Dalipuga</option>
+            <option>Del Carmen</option>
+            <option>Digkilaan</option>
+            <option>Ditucalan</option>
+            <option>Dulag</option>
+            <option>Hinaplanon</option>
+            <option>Hindang</option>
+            <option>Kabacsanan</option>
+            <option>Kalilangan</option>
+            <option>Kiwalan</option>
+            <option>Lanipao</option>
+            <option>Luinab</option>
+            <option>Mahayahay</option>
+            <option>Mainit</option>
+            <option>Mandulog</option>
+            <option>Maria Cristina</option>
+            <option>Nazareth</option>
+            <option>Palao</option>
+            <option>Panoroganan</option>
+            <option>Poblacion</option>
+            <option>Puga-an</option>
+            <option>Rogongon</option>
+            <option>San Miguel</option>
+            <option>San Roque</option>
+            <option>Santiago</option>
+            <option>Santo Rosario</option>
+            <option>Saray</option>
+            <option>Suarez</option>
+            <option>Tambacan</option>
+            <option>Tibanga</option>
+            <option>Tipanoy</option>
+            <option>Tominobo Proper</option>
+            <option>Tominobo Upper</option>
+            <option>Tubod</option>
+            <option>Ubaldo Laya</option>
+            <option>Upper Hinaplanon</option>
+            <option>Villa Verde</option>
+          </select>
+          <label for="barangay" class="form-label form-label--select">Barangay <span class="required">*</span></label>
+        </div>
+      </div>
+
+      <!-- Row: Purok / Street / House No. (full width) -->
+      <div class="form-row">
+        <div class="form-group form-group--full">
+          <input type="text" id="street" class="form-input" placeholder=" " />
+          <label for="street" class="form-label">Purok / Street / House No.</label>
+        </div>
+      </div>
+
+      <!-- Row: Date of Birth + Age -->
+      <div class="form-row">
+        <div class="form-group">
+          <input type="date" id="dob" class="form-input form-input--date" placeholder=" " required />
+          <label for="dob" class="form-label form-label--date">Date of Birth <span class="required">*</span></label>
+        </div>
+        <div class="form-group form-group--small">
+          <input type="text" id="age" class="form-input" placeholder=" " readonly />
+          <label for="age" class="form-label">Age</label>
+        </div>
+      </div>
+
+      <!-- Row: Sex + Civil Status -->
+      <div class="form-row">
+        <div class="form-group">
+          <select id="sex" class="form-input form-select" required>
+            <option value="" disabled selected></option>
+            <option>Male</option>
+            <option>Female</option>
+          </select>
+          <label for="sex" class="form-label form-label--select">Sex <span class="required">*</span></label>
+        </div>
+        <div class="form-group">
+          <select id="civilStatus" class="form-input form-select" required>
+            <option value="" disabled selected></option>
+            <option>Single</option>
+            <option>Married</option>
+            <option>Widowed</option>
+            <option>Separated</option>
+            <option>Divorced</option>
+          </select>
+          <label for="civilStatus" class="form-label form-label--select">Civil Status <span class="required">*</span></label>
+        </div>
+      </div>
+
+      <!-- Row: Contact No (half width) -->
+      <div class="form-row">
+        <div class="form-group">
+          <input type="tel" id="contact" class="form-input" placeholder=" " />
+          <label for="contact" class="form-label">Contact No. <span class="optional">(Optional)</span></label>
+        </div>
+        <div class="form-group form-group--empty"></div>
+      </div>
+
+      <!-- Row: Email Address (full width) -->
+      <div class="form-row">
+        <div class="form-group form-group--full">
+          <input type="email" id="email" class="form-input" placeholder=" " required />
+          <label for="email" class="form-label">Email Address <span class="required">*</span></label>
+        </div>
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+
+  <!-- Back + Next outside the card -->
+  <div class="card-footer-actions">
+    <button class="btn-back" onclick="history.back()">&#8592; Back</button>
+    <button class="btn-next" onclick="handleNext()">Next &#8594;</button>
+  </div>
+
+</div><!-- /page-wrapper -->
+
+<!-- ── FOOTER ── -->
+<footer class="site-footer">
+  <div class="footer-main">
+
+ <!-- Left: logo + tagline -->
+<div class="footer-brand">
+  <img src="Icons/CHOLOGO.png" alt="CHO Logo" class="footer-logo" onerror="this.style.display='none'" />
+  <div class="footer-brand-text">
+    <img src="Icons/esched.svg" alt="eSched" class="footer-esched-logo" />
+    <p class="footer-tagline">Brgy. Health Center Online<br>Booking System</p>
+  </div>
+</div>
+
+    <!-- Middle: about -->
+    <div class="footer-col">
+      <div class="footer-col-title">About eSched</div>
+      <p class="footer-col-text">Iligan City's online appointment booking system for Barangay Health Centers. Book your visit in advance and walk in ready.</p>
+    </div>
+
+    <!-- Right: quick links -->
+    <div class="footer-col">
+      <div class="footer-col-title">Quick Links</div>
+      <a href="#hero" class="footer-col-link">Home</a>
+      <a href="#reminders" class="footer-col-link">Reminders</a>
+      <a href="#services-facilities" class="footer-col-link">Services &amp; Facilities</a>
+      <a href="booking.html" class="footer-col-link">Book an Appointment</a>
+    </div>
+
+    <!-- Far right: contact -->
+    <div class="footer-col">
+      <div class="footer-col-title">Contact</div>
+      <p class="footer-col-text">City Health Office<br>Iligan City, Lanao del Norte<br>Philippines</p>
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="footer-bottom">
+    <span>&copy; 2026 Barangay Health Center, Iligan City. All rights reserved.</span>
+  </div>
+</footer>
+
+<script>
+  // ── Auto-calculate age from Date of Birth ──
+  document.getElementById('dob').addEventListener('change', function () {
+    const dob = new Date(this.value);
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+    document.getElementById('age').value = age >= 0 ? age : '';
+  });
+
+  // ── Handle Next button ──
+  function handleNext() {
+    const required = ['firstName', 'lastName', 'barangay', 'dob', 'sex', 'civilStatus', 'email'];
+    let valid = true;
+
+    required.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) {
+        el.classList.add('input-error');
+        valid = false;
+      } else {
+        el.classList.remove('input-error');
+      }
+    });
+
+    if (!valid) {
+      alert('Please fill in all required fields.');
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    params.set('firstName',   document.getElementById('firstName').value.trim());
+    params.set('middleName',  document.getElementById('middleName').value.trim());
+    params.set('lastName',    document.getElementById('lastName').value.trim());
+    params.set('suffix',      document.getElementById('suffix').value.trim());
+    params.set('barangay',    document.getElementById('barangay').value);
+    params.set('street',      document.getElementById('street').value.trim());
+    params.set('dob',         document.getElementById('dob').value);
+    params.set('age',         document.getElementById('age').value);
+    params.set('sex',         document.getElementById('sex').value);
+    params.set('civilStatus', document.getElementById('civilStatus').value);
+    params.set('contact',     document.getElementById('contact').value.trim());
+    params.set('email',       document.getElementById('email').value.trim());
+
+    if (params.get('returnTo') === 'review') {
+      window.location.href = `review.html?${params.toString()}`;
+    } else {
+      window.location.href = `review.html?${params.toString()}`;
+    }
+  }
+
+  // ── On load: pre-fill fields if returning from review ──
+  window.onload = () => {
+    const params = new URLSearchParams(window.location.search);
+
+    const fieldMap = [
+      'firstName', 'middleName', 'lastName', 'suffix',
+      'barangay', 'street', 'dob', 'age',
+      'sex', 'civilStatus', 'contact', 'email'
+    ];
+
+    fieldMap.forEach(id => {
+      const val = params.get(id);
+      const el = document.getElementById(id);
+      if (val && el) el.value = val;
+    });
+
+    // ── Hide back button and update Next label if coming from review ──
+    if (params.get('returnTo') === 'review') {
+      const backBtn = document.querySelector('.btn-back');
+      if (backBtn) backBtn.style.display = 'none';
+
+      const nextBtn = document.querySelector('.btn-next');
+      if (nextBtn) nextBtn.textContent = 'Save & Return to Review';
+
+  document.querySelector('.card-footer-actions').classList.add('review-mode');
+
+    }
+  };
+</script>
+
+</body>
+</html>

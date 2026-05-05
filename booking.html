@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>eSched: Book an Appointment</title>
+  <style>
+/* ============================================
+   eSched: Booking Page — booking.css
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,600;0,700;0,900;1,400&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:       #1a1f5e;
+  --indigo:     #3b3fce;
+  --blue:       #3F63D5;
+  --violet:     #5b5fcf;
+  --soft-bg:    #f0f1fa;
+  --panel-bg:   #e8eaf4;
+  --step-bg:    #cdd0e8;
+  --step-hover: #b5b9df;
+  --white:      #ffffff;
+  --muted:      #5a5f8a;
+  --green:      #2ecc71;
+  --red:        #e05a4e;
+  --amber:      #f5a623;
+  --orange:     #E75F25;
+
+  --font: 'Public Sans', sans-serif;
+  --radius: 14px;
+  --shadow: 0 4px 24px rgba(59,63,206,.10);
+}
+
+html, body {
+  font-family: var(--font);
+  color: var(--navy);
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse 2000px 1000px at 90% 80%, rgba(255, 180, 30, 0.20) 0%, transparent 70%),
+radial-gradient(ellipse 2100px 1000px at 0% 45%, rgba(63, 99, 213, 0.20) 0%, transparent 65%),
+    url('Icons/servicesbg6.png') center/cover no-repeat,
+    var(--soft-bg);
+}
+
+.progress-bar {
+  background: transparent;
+  padding: 20px 48px;
+  padding-bottom: 48px; 
+  z-index: 100;
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+}
+
+.progress-track {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 720px;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.progress-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--step-bg);
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .25s, color .25s;
+  position: relative;
+  z-index: 1;
+}
+
+.progress-step.active .progress-dot {
+  background: var(--indigo);
+  color: var(--white);
+  box-shadow: 0 0 0 4px rgba(59,63,206,.18);
+}
+
+.progress-step.done .progress-dot {
+  background: var(--indigo);
+  color: var(--white);
+}
+
+.progress-label {
+  position: absolute;
+  top: calc(36px + 6px);
+  left: 50%;
+  transform: translateX(-50%); /* ← centers label under dot */
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  letter-spacing: .4px;
+  text-align: center;
+}
+
+.progress-step.active .progress-label,
+.progress-step.done .progress-label {
+  color: var(--indigo);
+}
+
+.progress-line {
+  flex: 1;
+  height: 2px;
+  background: var(--step-bg);
+  transition: background .25s;
+}
+
+.progress-line.done {
+  background: var(--indigo);
+}
+
+
+/* ── MAIN ── */
+.booking-main {
+  padding: 40px 24px 60px;
+}
+
+.booking-container {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ── SECTION BLOCK ── */
+.booking-section {
+  background: rgba(255, 255, 255, 0.30);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 28px 28px 24px;
+  box-shadow: 0 4px 24px rgba(59,63,206,.08), inset 0 0 0 1px rgba(255,255,255,0.6);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+
+}
+
+.section-label h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.section-hint {
+  font-size: .78rem;
+  color: var(--muted);
+  margin-left: auto;
+  font-style: italic;
+}
+
+/* ── SEARCH BAR ── */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--soft-bg);
+  border: 1.5px solid var(--step-bg);
+  border-radius: 10px;
+  padding: 10px 14px;
+  transition: border-color .18s;
+}
+.search-bar:focus-within {
+  border-color: var(--indigo);
+  background: var(--white);
+}
+.search-icon { color: var(--muted); font-size: .9rem; }
+.search-bar input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: .9rem;
+  color: var(--navy);
+  outline: none;
+}
+.search-bar input::placeholder { color: var(--muted); }
+.search-dropdown-icon { color: var(--muted); font-size: .78rem; cursor: pointer; }
+
+.search-bar select {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: .9rem;
+  color: var(--amber);
+  outline: none;
+  cursor: pointer;
+  appearance: none; /* hides default arrow since search-bar has its own chevron */
+}
+
+
+.search-bar.service-selected {
+  border-color: var(--amber) !important;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.search-bar.service-selected:focus-within {
+  border-color: var(--amber) !important;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+
+
+/* ── SERVICE LIST Version 3 ── */
+.service-list {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 10px;
+  border: 1.5px solid var(--panel-bg);
+}
+
+/* Style the scrollbar to match your design */
+.service-list::-webkit-scrollbar {
+  width: 6px;
+}
+.service-list::-webkit-scrollbar-track {
+  background: var(--soft-bg);
+  border-radius: 99px;
+}
+.service-list::-webkit-scrollbar-thumb {
+  background: var(--step-bg);
+  border-radius: 99px;
+}
+.service-list::-webkit-scrollbar-thumb:hover {
+  background: var(--indigo);
+}
+
+.service-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--panel-bg);
+  background: var(--white);
+  transition: background .15s;
+}
+.service-row:last-child { border-bottom: none; }
+.service-row.available:hover { background: var(--soft-bg); }
+
+.service-row.selected {
+  background: rgb(255, 249, 236);
+  border-left: 4px solid var(--amber);
+}
+.service-row.booked {
+  background: #e1e1e1;
+  cursor: not-allowed;
+  opacity: .75;
+}
+
+.service-name {
+  font-size: .92rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+.service-row.booked .service-name { color: var(--muted); }
+
+.service-badge {
+  font-size: .75rem;
+  font-weight: 700;
+  font-style: italic;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.badge--available {
+  background: rgba(63, 99, 213, 0.15);
+  color: var(--blue);
+}
+
+.badge--booked {
+  background: rgba(224,90,78,.1);
+  color: var(--orange);
+}
+
+
+/* ── FACILITY LIST ── */
+.facility-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.facility-item {
+  border-radius: var(--radius);
+  border: 1.5px solid var(--panel-bg);
+  background: var(--white);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+.facility-item:hover { border-color: var(--step-bg); }
+.facility-item.active {
+  border-color: var(--indigo);
+  box-shadow: 0 4px 20px rgba(59,63,206,.12);
+}
+.facility-item.selected {
+  border-color: #F4A21E;
+  background: oklch(98.676% 0.01173 79.685 / 0.961); 
+  box-shadow: 0 4px 20px rgba(244, 162, 30, 0.561);
+}
+
+.facility-collapsed {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.facility-thumb {
+  width: 46px; height: 46px;
+  border-radius: 10px;
+  background: var(--panel-bg);
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.facility-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  position: absolute;
+}
+.facility-thumb-icon {
+  color: var(--muted);
+  font-size: 1.2rem;
+  opacity: .5;
+}
+
+.facility-brief { flex: 1; }
+.facility-brief h4 {
+  font-size: .92rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.facility-brgy {
+  font-size: .75rem;
+  color: #E75F25;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.facility-hours {
+  font-size: .75rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.facility-chevron {
+  color: var(--muted);
+  font-size: .78rem;
+  margin-left: 8px;
+  transition: transform .25s ease;
+  flex-shrink: 0;
+}
+
+.facility-expanded {
+    display: none;
+  gap: 20px;
+  padding: 16px 16px 20px;
+  border-top: 1px solid var(--panel-bg);
+}
+.facility-item.active .facility-collapsed {
+  display: none;
+}
+
+
+.facility-img {
+  width: 150px; height: 150px;
+  border-radius: 10px;
+  background: var(--panel-bg);
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.facility-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  position: absolute;
+}
+.facility-img-placeholder {
+  font-size: 2rem;
+  color: var(--muted);
+  opacity: .4;
+}
+
+.facility-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.facility-details h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 2px;
+}
+.facility-details p {
+  font-size: .82rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.facility-details p i { color: var(--indigo); width: 14px; }
+.facility-details p:nth-child(2) i { color: #E75F25; }
+
+.btn-select-facility {
+  margin-top: auto;
+  align-self: flex-end;
+  padding: 10px 20px;
+  background: var(--indigo);
+  color: var(--white);
+  border: none;
+  border-radius: 30px;
+  font-family: var(--font);
+  font-size: .88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s, transform .15s;
+  width: fit-content;
+
+}
+.btn-select-facility:hover {
+  background: var(--amber);
+  transform: translateY(-1px);
+}
+.btn-select-facility.active {
+  background: #F4A21E; 
+  transform: translateY(-1px);
+}
+.facility-item.selected {
+  border-color: #F4A21E;
+  box-shadow: 0 4px 20px rgba(244,162,30,.2);
+}
+
+/* ── EMPTY STATE ── */
+.facility-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  color: var(--muted);
+  text-align: center;
+}
+.facility-empty i { font-size: 2.4rem; opacity: .4; }
+.facility-empty p { font-size: .88rem; }
+
+/* ── ACTIONS ── */
+.booking-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-back {
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1.5px solid var(--step-bg);
+  transition: border-color .18s, color .18s;
+}
+.btn-back:hover { border-color: var(--indigo); color: var(--indigo); }
+
+.btn-next {
+  padding: 13px 36px;
+  background: var(--indigo);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s, transform .15s, box-shadow .2s;
+  box-shadow: 0 6px 20px rgba(59,63,206,.25);
+}
+
+.btn-next:hover:not(:disabled) {
+  background: var(--amber);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(26,31,94,.25);
+}
+.btn-next:disabled {
+  background: var(--step-bg);
+  color: var(--muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.booking-actions.review-mode {
+  justify-content: flex-end;
+}
+
+
+/* Facility Doctors */
+
+.facility-doctors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  align-items: center;
+}
+
+.doctors-label {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  width: 100%;
+}
+
+.doctors-label.no-doctor {
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.doctor-tag {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--indigo);
+  background: rgba(59,63,206,.08);
+  padding: 4px 10px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+
+
+/* ── REQUIREMENTS SECTION ── */
+.requirements-section {
+  /* border: 2px solid var(--orange); */
+  background: rgba(255, 255, 255, 0.5);
+  animation: fadeSlideIn .3s ease;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.requirements-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.requirement-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: .9rem;
+  color: var(--navy);
+}
+
+.requirement-item i {
+  color: var(--indigo);
+  margin-top: 2px;
+  flex-shrink: 0;
+  font-size: .8rem;
+}
+
+.requirements-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: .78rem;
+  color: var(--muted);
+  font-style: italic;
+  padding-top: 4px;
+  border-top: 1px solid var(--panel-bg);
+}
+
+.requirements-note i {
+  color: var(--amber);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+.site-footer {
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: .88rem;
+}
+
+/* Main content row */
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.4fr 1.6fr 1fr 1fr;
+  gap: 48px;
+  padding: 52px 80px 40px;
+  align-items: start;
+}
+
+.footer-esched-logo {
+  width: 120px;
+  height: auto;
+  display: block;
+}
+
+/* Brand column */
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.footer-logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  opacity: 0.90;
+}
+
+.footer-logo-text {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+}
+.footer-logo-text span {
+  color: var(--amber);
+}
+
+.footer-tagline {
+  font-size: .82rem;
+  color: rgba(255, 255, 255, 0.50);
+  line-height: 1.6;
+  margin: 4px 0 0;
+}
+
+/* Content columns */
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-col-title {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 4px;
+}
+
+.footer-col-text {
+  font-size: .85rem;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.footer-col-link {
+  font-size: .85rem;
+  color: rgba(255, 255, 255, 0.60);
+  text-decoration: none;
+  transition: color .18s;
+}
+.footer-col-link:hover {
+  color: var(--amber);
+}
+
+/* Bottom bar */
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 80px;
+  text-align: center;
+  font-size: .78rem;
+  color: rgba(255, 255, 255, 0.30);
+}
+
+
+/* Responsive */
+@media (max-width: 860px) {
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    padding: 40px 32px 32px;
+  }
+  .footer-bottom {
+    padding: 16px 32px;
+  }
+}
+
+@media (max-width: 520px) {
+  .footer-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .progress-bar { padding: 14px 20px; }
+  .progress-label { display: none; }
+  .booking-section { padding: 20px 16px; }
+  .facility-expanded { flex-direction: column; }
+  .facility-img { width: 100%; height: 120px; }
+  .booking-actions { flex-direction: column-reverse; }
+  .btn-next, .btn-back { width: 100%; text-align: center; }
+  .booking-footer { padding: 14px 20px; }
+}
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-bar">
+  <div class="progress-track">
+
+    <div class="progress-step active">
+      <div class="progress-dot">1</div>
+      <span class="progress-label">Service & Facility</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">2</div>
+      <span class="progress-label">Date & Time</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">3</div>
+      <span class="progress-label">Personal Details</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">4</div>
+      <span class="progress-label">Review & Confirm</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">5</div>
+      <span class="progress-label">OTP</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <div class="progress-dot">6</div>
+      <span class="progress-label">Confirmation</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="booking-main">
+  <div class="booking-container">
+
+  
+<!-- ── SECTION 1: Service Selection ── -->
+<div class="booking-section">
+  <div class="section-label">
+    <h2>Select a Service</h2>
+  </div>
+
+  <div class="search-bar">
+    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+    <input type="text" id="serviceSearch" placeholder="Search Services..." oninput="filterServices()" autocomplete="off"/>
+  </div>
+
+  <div class="service-list" id="serviceList">
+
+    <div class="service-row available" data-service="General Consultation" onclick="selectService(this)">
+      <span class="service-name">General Consultation</span>
+      <span class="service-badge badge--available">Available</span>
+    </div>
+
+    <div class="service-row available" data-service="Vaccination" onclick="selectService(this)">
+      <span class="service-name">Vaccination</span>
+      <span class="service-badge badge--available">Available</span>
+    </div>
+
+    <div class="service-row available" data-service="Prenatal Care" onclick="selectService(this)">
+      <span class="service-name">Prenatal Care</span>
+      <span class="service-badge badge--available">Available</span>
+    </div>
+
+    <div class="service-row booked" data-service="Dental Services" onclick="selectService(this)">
+      <span class="service-name">Dental Services</span>
+      <span class="service-badge badge--booked">Fully Booked</span>
+    </div>
+
+    <div class="service-row available" data-service="Lab / Diagnostics" onclick="selectService(this)">
+      <span class="service-name">Lab / Diagnostics</span>
+      <span class="service-badge badge--available">Available</span>
+    </div>
+
+    <div class="service-row available" data-service="Child Health" onclick="selectService(this)">
+      <span class="service-name">Child Health</span>
+      <span class="service-badge badge--available">Available</span>
+    </div>
+
+    <div class="service-row available" data-service="Animal Bites" onclick="selectService(this)">
+      <span class="service-name">Animal Bites</span>
+      <span class="service-badge badge--available">Available</span>
+    </div>
+
+    <div class="service-row available" data-service="Family Planning" onclick="selectService(this)">
+      <span class="service-name">Family Planning</span>
+      <span class="service-badge badge--available">Available</span>
+    </div>    
+
+      <div class="service-row available" data-service="Mental Health" onclick="selectService(this)">
+      <span class="service-name">Mental Health</span>
+      <span class="service-badge badge--available">Available</span>
+    </div>    
+    
+      <div class="service-row available" data-service="Newborn Screening" onclick="selectService(this)">
+      <span class="service-name">Newborn Screening</span>
+      <span class="service-badge badge--available">Available</span>
+    </div>    
+
+  </div>
+</div>
+
+
+    <!-- ── SECTION 2: Facility Selection ── -->
+    <div class="booking-section" id="facilitySection">
+      <div class="section-label">
+        <h2>Select a Facility</h2>
+        <span class="section-hint" id="facilityHint">Select a service first to see available facilities</span>
+      </div>
+
+      <div class="search-bar" id="facilitySearchBar">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="facilitySearch" placeholder="Search Barangay Health Center..." oninput="filterFacilities()" autocomplete="off"/>
+        <div class="search-dropdown-icon"><i class="fa-solid fa-chevron-down"></i></div>
+      </div>
+
+      <div class="facility-list" id="facilityList">
+
+        <div class="facility-item" data-services="General Consultation,Vaccination,Prenatal Care,Child Health" onclick="toggleFacility(this)">
+          <div class="facility-collapsed">
+            <div class="facility-thumb">
+              <img src="Icons/bhc1.png" alt="BHC" onerror="this.style.display='none'"/>
+              <i class="fa-solid fa-house-medical facility-thumb-icon"></i>
+            </div>
+            <div class="facility-brief">
+              <h4>BHC Dalipuga</h4>
+              <span class="facility-brgy"><i class="fa-solid fa-location-dot"></i> Brgy. Dalipuga</span>
+            </div>
+            <span class="facility-hours"><i class="fa-regular fa-clock"></i> 8:00 AM – 5:00 PM</span>
+            <i class="fa-solid fa-chevron-down facility-chevron"></i>
+          </div>
+          <div class="facility-expanded">
+            <div class="facility-img">
+              <img src="Icons/bhc1.png" alt="BHC Dalipuga" onerror="this.style.display='none'"/>
+              <div class="facility-img-placeholder"><i class="fa-solid fa-house-medical"></i></div>
+            </div>
+            <div class="facility-details">
+              <h3>BHC Dalipuga</h3>
+              <p><i class="fa-solid fa-location-dot"></i> Brgy. Dalipuga</p>
+              <p><i class="fa-regular fa-clock"></i> 8:00 AM – 5:00 PM</p>
+              <p><i class="fa-solid fa-phone"></i> (088) XXX-XXXX</p>
+               <div class="facility-doctors" id="doctors-BHC-Dalipuga"></div>
+
+              <button class="btn-select-facility" onclick="selectFacility(event, 'BHC Dalipuga')">Select this Facility</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="facility-item" data-services="General Consultation,Vaccination,Dental Services,Lab / Diagnostics" onclick="toggleFacility(this)">
+          <div class="facility-collapsed">
+            <div class="facility-thumb">
+              <img src="Icons/bhc2.png" alt="BHC" onerror="this.style.display='none'"/>
+              <i class="fa-solid fa-house-medical facility-thumb-icon"></i>
+            </div>
+            <div class="facility-brief">
+              <h4>BHC Bonbon</h4>
+              <span class="facility-brgy"><i class="fa-solid fa-location-dot"></i> Brgy. Bonbon</span>
+            </div>
+            <span class="facility-hours"><i class="fa-regular fa-clock"></i> 8:00 AM – 5:00 PM</span>
+            <i class="fa-solid fa-chevron-down facility-chevron"></i>
+          </div>
+          <div class="facility-expanded">
+            <div class="facility-img">
+              <img src="Icons/bhc2.png" alt="BHC Bonbon" onerror="this.style.display='none'"/>
+              <div class="facility-img-placeholder"><i class="fa-solid fa-house-medical"></i></div>
+            </div>
+            <div class="facility-details">
+              <h3>BHC Bonbon</h3>
+              <p><i class="fa-solid fa-location-dot"></i> Brgy. Bonbon</p>
+              <p><i class="fa-regular fa-clock"></i> 8:00 AM – 5:00 PM</p>
+              <p><i class="fa-solid fa-phone"></i> (088) XXX-XXXX</p>
+               <div class="facility-doctors" id="doctors-BHC-Bonbon"></div>
+              <button class="btn-select-facility" onclick="selectFacility(event, 'BHC Bonbon')">Select this Facility</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="facility-item" data-services="General Consultation,Prenatal Care,Child Health,Lab / Diagnostics" onclick="toggleFacility(this)">
+          <div class="facility-collapsed">
+            <div class="facility-thumb">
+              <img src="Icons/bhc3.png" alt="BHC" onerror="this.style.display='none'"/>
+              <i class="fa-solid fa-house-medical facility-thumb-icon"></i>
+            </div>
+            <div class="facility-brief">
+              <h4>BHC Nazaret</h4>
+              <span class="facility-brgy"><i class="fa-solid fa-location-dot"></i> Brgy. Nazaret</span>
+            </div>
+            <span class="facility-hours"><i class="fa-regular fa-clock"></i> 8:00 AM – 5:00 PM</span>
+            <i class="fa-solid fa-chevron-down facility-chevron"></i>
+          </div>
+          <div class="facility-expanded">
+            <div class="facility-img">
+              <img src="Icons/bhc3.png" alt="BHC Nazaret" onerror="this.style.display='none'"/>
+              <div class="facility-img-placeholder"><i class="fa-solid fa-house-medical"></i></div>
+            </div>
+            <div class="facility-details">
+              <h3>BHC Nazaret</h3>
+              <p><i class="fa-solid fa-location-dot"></i> Brgy. Nazaret</p>
+              <p><i class="fa-regular fa-clock"></i> 8:00 AM – 5:00 PM</p>
+              <p><i class="fa-solid fa-phone"></i> (088) XXX-XXXX</p>
+               <div class="facility-doctors" id="doctors-BHC-Nazaret"></div>
+              <button class="btn-select-facility" onclick="selectFacility(event, 'BHC Nazaret')">Select this Facility</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="facility-empty" id="facilityEmpty" style="display:none;">
+        <i class="fa-solid fa-house-circle-xmark"></i>
+        <p>No facilities offer this service currently.</p>
+      </div>
+
+    </div>
+
+
+ <!-- ── SECTION 3: Requirements ── -->
+<div class="booking-section requirements-section" id="requirementsSection" style="display:none;">
+  <div class="section-label">
+    <h2> What to Bring</h2>
+    <span class="section-hint" id="requirementsServiceLabel"></span>
+  </div>
+  <ul class="requirements-list" id="requirementsList"></ul>
+  <div class="requirements-note">
+    <i class="fa-solid fa-circle-info"></i>
+    Please prepare these before your appointment to avoid delays at the health center.
+  </div>
+</div>
+
+    <!-- NEXT BUTTON -->
+    <div class="booking-actions">
+      <a href="Home.html" class="btn-back">← Back</a>
+      <button class="btn-next" id="btnNext" disabled onclick="goNext()">Next →</button>
+    </div>
+  </div>
+</main>
+
+<!-- ── FOOTER ── -->
+<footer class="site-footer">
+  <div class="footer-main">
+
+ <!-- Left: logo + tagline -->
+<div class="footer-brand">
+  <img src="Icons/CHOLOGO.png" alt="CHO Logo" class="footer-logo" onerror="this.style.display='none'" />
+  <div class="footer-brand-text">
+    <img src="Icons/esched.svg" alt="eSched" class="footer-esched-logo" />
+    <p class="footer-tagline">Brgy. Health Center Online<br>Booking System</p>
+  </div>
+</div>
+
+    <!-- Middle: about -->
+    <div class="footer-col">
+      <div class="footer-col-title">About eSched</div>
+      <p class="footer-col-text">Iligan City's online appointment booking system for Barangay Health Centers. Book your visit in advance and walk in ready.</p>
+    </div>
+
+    <!-- Right: quick links -->
+    <div class="footer-col">
+      <div class="footer-col-title">Quick Links</div>
+      <a href="#hero" class="footer-col-link">Home</a>
+      <a href="#reminders" class="footer-col-link">Reminders</a>
+      <a href="#services-facilities" class="footer-col-link">Services &amp; Facilities</a>
+      <a href="booking.html" class="footer-col-link">Book an Appointment</a>
+    </div>
+
+    <!-- Far right: contact -->
+    <div class="footer-col">
+      <div class="footer-col-title">Contact</div>
+      <p class="footer-col-text">City Health Office<br>Iligan City, Lanao del Norte<br>Philippines</p>
+    </div>
+  </div>
+
+
+<script>
+  let selectedService = null;
+  let selectedFacility = null;
+  let seeAllExpanded = false;
+  let serviceDropdownOpen = false;
+
+  const facilityRequirements = {
+    'BHC Dalipuga': {
+      'General Consultation': [
+        'Valid Government ID or Barangay ID',
+        'PhilHealth ID (if available)',
+        'Previous medical records (if any)',
+      ],
+      'Vaccination': [
+        'Immunization card / vaccination record',
+        'Parent/guardian ID for minors',
+      ],
+      'Prenatal Care': [
+        'Maternal health record / prenatal booklet',
+        'Valid Government ID',
+        'PhilHealth ID or MDR',
+        'Previous lab results (if any)',
+      ],
+      'Child Health': [
+        "Child's birth certificate",
+        'Immunization / health card',
+        "Parent or guardian's valid ID",
+      ],
+    },
+    'BHC Bonbon': {
+      'General Consultation': [
+        'Valid Government ID',
+        'PhilHealth ID or MDR',
+      ],
+      'Vaccination': [
+        'Immunization card',
+        'Barangay clearance (for new patients)',
+        'Parent/guardian ID for minors',
+      ],
+      'Dental Services': [
+        'Valid Government ID',
+        'Previous dental records (if available)',
+        'No eating 2 hours before procedure',
+      ],
+      'Lab / Diagnostics': [
+        "Doctor's referral / lab request form",
+        'Valid Government ID',
+        'Fasting required for blood tests (8–12 hrs)',
+        'PhilHealth ID or MDR (if available)',
+      ],
+    },
+    'BHC Nazaret': {
+      'General Consultation': [
+        'Valid Government ID',
+        'PhilHealth ID (if available)',
+        'Bring any existing prescriptions',
+      ],
+      'Prenatal Care': [
+        'Maternal booklet',
+        'PhilHealth MDR',
+        "Husband's valid ID (if accompanied)",
+        'Previous ultrasound results (if any)',
+      ],
+      'Child Health': [
+        "Child's birth certificate",
+        'Immunization card',
+        "Parent's valid ID",
+        'Nutrition program card (if enrolled)',
+      ],
+      'Lab / Diagnostics': [
+        'Lab request form from a doctor',
+        'Valid Government ID',
+        'Fasting may be required — confirm with staff',
+      ],
+    },
+  };
+
+  const facilityDoctors = {
+    'BHC Dalipuga': {
+      'General Consultation': ['Dr. Maria Santos', 'Dr. Juan Reyes'],
+      'Prenatal Care':        ['Dr. Ana Lim'],
+      'Vaccination':          ['Dr. Carlo Mendoza'],
+      'Child Health':         ['Dr. Ana Lim', 'Dr. Carlo Mendoza'],
+    },
+    'BHC Bonbon': {
+      'General Consultation': ['Dr. Rosa Cruz'],
+      'Dental Services':      ['Dr. Ben Aquino'],
+      'Lab / Diagnostics':    ['Dr. Rosa Cruz'],
+      'Vaccination':          ['Dr. Tess Villanueva'],
+    },
+    'BHC Nazaret': {
+      'General Consultation': ['Dr. Leo Bautista'],
+      'Prenatal Care':        ['Dr. Grace Tan'],
+      'Child Health':         ['Dr. Grace Tan', 'Dr. Leo Bautista'],
+      'Lab / Diagnostics':    ['Dr. Leo Bautista'],
+    },
+  };
+
+  // ── Service dropdown ──
+  function openServiceDropdown() {
+    document.getElementById('serviceList').style.display = 'flex';
+    const icon = document.querySelector('#serviceChevron i');
+    if (icon) icon.style.transform = 'rotate(180deg)';
+    serviceDropdownOpen = true;
+  }
+
+  function closeServiceDropdown() {
+    document.getElementById('serviceList').style.display = 'none';
+    const icon = document.querySelector('#serviceChevron i');
+    if (icon) icon.style.transform = 'rotate(0deg)';
+    serviceDropdownOpen = false;
+  }
+
+  function toggleServiceDropdown() {
+    serviceDropdownOpen ? closeServiceDropdown() : openServiceDropdown();
+  }
+
+  function updateServiceVisibility() {
+    document.querySelectorAll('.service-row').forEach(row => {
+      if (row.dataset.popular === 'false') {
+        row.style.display = seeAllExpanded ? '' : 'none';
+      }
+    });
+    const seeAllBtn = document.getElementById('serviceSeeAll');
+    if (seeAllBtn) {
+      seeAllBtn.innerHTML = seeAllExpanded
+        ? '<i class="fa-solid fa-chevron-up"></i> Show less'
+        : '<i class="fa-solid fa-chevron-down"></i> See all services';
+    }
+  }
+
+  function toggleSeeAll() {
+    seeAllExpanded = !seeAllExpanded;
+    updateServiceVisibility();
+  }
+
+  // ── Filter ──
+  function filterServices() {
+    const q = document.getElementById('serviceSearch').value.toLowerCase();
+    openServiceDropdown();
+    document.querySelectorAll('.service-row').forEach(row => {
+      const name = row.dataset.service.toLowerCase();
+      row.style.display = name.includes(q) ? '' : 'none';
+    });
+    const seeAllBtn = document.getElementById('serviceSeeAll');
+    if (seeAllBtn) seeAllBtn.style.display = q ? 'none' : '';
+  }
+
+  function filterFacilities() {
+    const q = document.getElementById('facilitySearch').value.toLowerCase();
+    document.querySelectorAll('.facility-item').forEach(item => {
+      const name = item.querySelector('h4').textContent.toLowerCase();
+      item.style.display = name.includes(q) ? '' : 'none';
+    });
+  }
+
+  function filterFacilitiesByService() {
+    const items = document.querySelectorAll('.facility-item');
+    let visibleCount = 0;
+    items.forEach(item => {
+      const services = item.dataset.services.split(',');
+      const match = !selectedService || services.includes(selectedService);
+      item.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+      item.classList.remove('active');
+      item.classList.remove('selected');
+      item.querySelector('.facility-expanded').style.display = 'none';
+      item.querySelector('.facility-chevron').style.transform = 'rotate(0deg)';
+    });
+    document.getElementById('facilityEmpty').style.display = visibleCount === 0 ? 'flex' : 'none';
+  }
+
+  // ── Select service ──
+  function selectService(el) {
+    if (el.classList.contains('booked')) return;
+    document.querySelectorAll('.service-row').forEach(r => r.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedService = el.dataset.service;
+    selectedFacility = null;
+
+    document.getElementById('serviceSearch').value = selectedService;
+    document.getElementById('serviceSearch').closest('.search-bar').classList.add('service-selected'); // ADD THIS
+    closeServiceDropdown();
+
+    document.getElementById('requirementsSection').style.display = 'none';
+    document.getElementById('facilityHint').textContent = `Showing facilities that offer "${selectedService}"`;
+    filterFacilitiesByService();
+    checkNext();
+  }
+
+  // ── Toggle facility expand ──
+  function toggleFacility(el) {
+    const isActive = el.classList.contains('active');
+    document.querySelectorAll('.facility-item').forEach(i => {
+      i.classList.remove('active');
+      i.querySelector('.facility-expanded').style.display = 'none';
+      i.querySelector('.facility-chevron').style.transform = 'rotate(0deg)';
+    });
+    if (!isActive) {
+      el.classList.add('active');
+      el.querySelector('.facility-expanded').style.display = 'flex';
+      el.querySelector('.facility-chevron').style.transform = 'rotate(180deg)';
+
+      const facilityName = el.querySelector('h4').textContent.trim();
+      const doctors = facilityDoctors[facilityName]?.[selectedService] || [];
+      const idKey = facilityName.replace(/\s+/g, '-');
+      const doctorEl = document.getElementById(`doctors-${idKey}`);
+      if (doctorEl) {
+        if (doctors.length > 0) {
+          doctorEl.innerHTML = `
+            <span class="doctors-label">Available Doctors</span>
+            ${doctors.map(d => `<span class="doctor-tag"><i class="fa-solid fa-user-doctor"></i> ${d}</span>`).join('')}
+          `;
+        } else {
+          doctorEl.innerHTML = `<span class="doctors-label no-doctor">No assigned doctor for this service</span>`;
+        }
+      }
+    }
+  }
+
+  // ── Select facility ──
+  function selectFacility(e, name) {
+    e.stopPropagation();
+    selectedFacility = name;
+
+    document.querySelectorAll('.facility-item').forEach(i => i.classList.remove('selected'));
+    document.querySelectorAll('.btn-select-facility').forEach(btn => btn.classList.remove('active'));
+
+    const card = e.target.closest('.facility-item');
+    card.classList.add('selected');
+
+    const btn = card.querySelector('.btn-select-facility');
+    if (btn) btn.classList.add('active');
+
+    showRequirements();
+    checkNext();
+  }
+
+  // ── Requirements ──
+  function showRequirements() {
+    const section = document.getElementById('requirementsSection');
+    const list = document.getElementById('requirementsList');
+    const label = document.getElementById('requirementsServiceLabel');
+    const reqs = facilityRequirements[selectedFacility]?.[selectedService];
+
+    if (!reqs || reqs.length === 0) {
+      section.style.display = 'none';
+      return;
+    }
+
+    label.textContent = `${selectedService} at ${selectedFacility}`;
+    list.innerHTML = reqs.map(r => `
+      <li class="requirement-item">
+        <i class="fa-solid fa-check"></i>
+        <span>${r}</span>
+      </li>
+    `).join('');
+
+    section.style.display = 'flex';
+    section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ── Next button state ──
+  function checkNext() {
+    document.getElementById('btnNext').disabled = !(selectedService && selectedFacility);
+  }
+
+  // ── Navigate next ──
+  function goNext() {
+    if (selectedService && selectedFacility) {
+      const params = new URLSearchParams(window.location.search);
+      params.set('service', selectedService);
+      params.set('facility', selectedFacility);
+
+      if (params.get('returnTo') === 'review') {
+        window.location.href = `review.html?${params.toString()}`;
+      } else {
+        window.location.href = `datetime.html?${params.toString()}`;
+      }
+    }
+  }
+
+  // ── Init ──
+  window.onload = () => {
+    updateServiceVisibility();
+
+    const params = new URLSearchParams(window.location.search);
+
+    // Service chevron
+    const serviceChevron = document.getElementById('serviceChevron');
+    if (serviceChevron) serviceChevron.addEventListener('click', toggleServiceDropdown);
+
+    // Open on focus
+    document.getElementById('serviceSearch').addEventListener('focus', openServiceDropdown);
+
+    // Close on outside click
+    document.addEventListener('click', (e) => {
+      const bar = document.getElementById('serviceSearch').closest('.search-bar');
+      const list = document.getElementById('serviceList');
+      if (!bar.contains(e.target) && !list.contains(e.target)) closeServiceDropdown();
+    });
+
+    // Facility search chevron
+    const facilityChevron = document.querySelector('#facilitySearch')
+      .closest('.search-bar').querySelector('.search-dropdown-icon');
+    if (facilityChevron) {
+      facilityChevron.addEventListener('click', () => {
+        const list = document.getElementById('facilityList');
+        list.style.display = list.style.display === 'none' ? 'flex' : 'none';
+      });
+    }
+
+    // ── Auto-select service from URL ──
+    const svc = params.get('service');
+    if (svc) {
+      const match = [...document.querySelectorAll('.service-row')]
+        .find(r => r.dataset.service.toLowerCase().includes(svc.toLowerCase()));
+      if (match && !match.classList.contains('booked')) {
+        selectService(match);
+        match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // ── Auto-select facility from URL ──
+    const fac = params.get('facility');
+    if (fac) {
+      const facilityCard = [...document.querySelectorAll('.facility-item')]
+        .find(i => i.querySelector('h4').textContent.trim() === fac);
+      if (facilityCard) {
+        const selectBtn = facilityCard.querySelector('.btn-select-facility');
+        if (selectBtn) selectBtn.click();
+      }
+    }
+
+    // ── Hide back button and update Next label if coming from review ──
+  
+if (params.get('returnTo') === 'review') {
+  const backBtn = document.querySelector('.btn-back');
+  if (backBtn) backBtn.style.display = 'none';
+
+  const nextBtn = document.getElementById('btnNext');
+  if (nextBtn) nextBtn.textContent = 'Save & Return to Review';
+
+  document.querySelector('.booking-actions').classList.add('review-mode');
+
+}
+
+  };
+
+  
+</script>
+
+</body>
+</html>
